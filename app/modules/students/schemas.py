@@ -1,0 +1,39 @@
+import uuid
+from datetime import datetime
+from decimal import Decimal
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+ClassLevel = Literal["SSC", "HSC"]
+
+
+class StudentCreate(BaseModel):
+    roll: int = Field(gt=0)
+    name: str = Field(min_length=2, max_length=100)
+    class_level: ClassLevel
+    guardian_phone: str = Field(min_length=11, max_length=20)
+    monthly_fee: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+
+
+class StudentUpdate(BaseModel):
+    """Send only the fields you want to change."""
+
+    roll: int | None = Field(default=None, gt=0)
+    name: str | None = Field(default=None, min_length=2, max_length=100)
+    class_level: ClassLevel | None = None
+    guardian_phone: str | None = Field(default=None, min_length=11, max_length=20)
+    monthly_fee: Decimal | None = Field(default=None, gt=0, max_digits=10, decimal_places=2)
+
+
+class StudentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: uuid.UUID
+    roll: int
+    name: str
+    class_level: str
+    guardian_phone: str
+    monthly_fee: Decimal
+    created_at: datetime
+    updated_at: datetime

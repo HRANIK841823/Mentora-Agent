@@ -11,7 +11,7 @@ class Settings(BaseSettings):
     DEBUG: bool = False
 
     DB_HOST: str = "db"
-    DB_PORT: int = 5432
+    DB_PORT: int = 5433
     DB_USER: str = "postgres"
     DB_PASSWORD: SecretStr = SecretStr("secret")
     DB_NAME: str = "mentora_agent"
