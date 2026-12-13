@@ -17,6 +17,10 @@ class Settings(BaseSettings):
     DB_NAME: str = "mentora_agent"
     DB_SCHEMA: str = "mentora_agent"
 
+
+    
+    EMBEDDINGS_URL: str = "http://127.0.0.1:8090"
+
     GEMINI_API_KEY:  SecretStr = SecretStr("")
     GEMINI_MODEL: str = "gemini-3.5-flash-lite"
     @property

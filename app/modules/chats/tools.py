@@ -1,9 +1,20 @@
 import re
 from typing import Any
-
+from app.modules.knowledge.schemas import SearchMode
+from app.modules.knowledge.services import KnowledgeService
 from app.core.exceptions.errors import NotFoundError
 from app.integrations.llm.base import ToolSpec
 from app.modules.students.services import StudentService
+
+SEARCH_CENTER_INFO = ToolSpec(
+    name="search_center_info",
+    description="Search center rules: admission, schedule, syllabus, fees, refunds, exams.",
+    parameters={
+        "type": "object",
+        "properties": {"query": {"type": "string"}},
+        "required": ["query"],
+    },
+)
 
 MONTH = {"type": "string", "description": "Month in YYYY-MM format, e.g. 2026-12."}
 
@@ -39,8 +50,7 @@ LIST_DUE_STUDENTS = ToolSpec(
         "required": ["month"],
     },
 )
-
-TOOLS = [FIND_STUDENT, GET_FEE_STATUS, LIST_DUE_STUDENTS]
+TOOLS = [FIND_STUDENT, GET_FEE_STATUS, LIST_DUE_STUDENTS, SEARCH_CENTER_INFO]
 
 
 def _month(args: dict[str, Any]) -> str:
@@ -51,9 +61,12 @@ def _month(args: dict[str, Any]) -> str:
 
 
 async def execute_tool(
-    students: StudentService, name: str, args: dict[str, Any]
+    students: StudentService, knowledge: KnowledgeService, name: str, args: dict[str, Any]
 ) -> dict[str, Any]:
     try:
+        if name == "search_center_info":
+            hits = await knowledge.search(str(args["query"]), SearchMode.HYBRID, None, 3)
+            return {"results": [h.model_dump() for h in hits]}
         if name == "find_student":
             found = await students.find_students(str(args["name"]))
             return {

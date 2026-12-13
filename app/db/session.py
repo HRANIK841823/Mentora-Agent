@@ -20,7 +20,7 @@ engine = create_async_engine(
     pool_pre_ping=True,
     connect_args={
         "server_settings": {
-            "search_path": settings.DB_SCHEMA,
+            "search_path": f"{settings.DB_SCHEMA},public",
         }
     },
 )
