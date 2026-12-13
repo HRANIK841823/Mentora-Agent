@@ -6,7 +6,19 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions.handlers import register_exception_handlers
 from app.db.session import SessionDep
 
-app = FastAPI(title=get_settings().APP_NAME)
+from contextlib import asynccontextmanager
+
+from starlette.routing import Route
+from app.modules.mcp.server import mcp_asgi_app, session_manager
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    async with session_manager.run():
+        yield 
+    
+app = FastAPI(title=get_settings().APP_NAME, lifespan=lifespan)  # replaces your app = line
+app.router.routes.append(Route("/mcp", endpoint=mcp_asgi_app))
 register_exception_handlers(app)
 app.include_router(api_router)
 

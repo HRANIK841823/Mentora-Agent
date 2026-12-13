@@ -13,6 +13,7 @@ dependencies = [
     "fastapi[standard]>=0.165.0",
     "google-genai>=3.7.0",
     "httpx>=0.28.1",
+    "mcp>=2",
     "pgvector>=0.5.1",
     "pydantic-settings>=2.16.3",
     "sqlalchemy[asyncio]>=2.1.9",
