@@ -37,3 +37,20 @@ class StudentResponse(BaseModel):
     monthly_fee: Decimal
     created_at: datetime
     updated_at: datetime
+
+
+class FeeStatus(BaseModel):
+    roll: int
+    name: str
+    month: str
+    monthly_fee: Decimal
+    paid: Decimal
+    due: Decimal
+    status: Literal["paid", "due"]
+
+
+class DueStudent(BaseModel):
+    roll: int
+    name: str
+    class_level: str
+    due: Decimal

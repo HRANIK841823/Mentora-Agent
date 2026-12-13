@@ -6,14 +6,14 @@ from fastapi import APIRouter, Query, status
 from app.core.exceptions.errors import NotFoundError
 from app.modules.payments.dependencies import Repository
 from app.modules.payments.models import FeePayment
-from app.modules.payments.repositorys import PaymentRepository
+from app.modules.payments.repository import PaymentRepository
 from app.modules.payments.schemas import (
     MONTH_PATTERN,
     PaymentCreate,
     PaymentResponse,
     PaymentUpdate,
 )
-from app.modules.students.repositorys import StudentRepository
+from app.modules.students.repository import StudentRepository
 
 router = APIRouter(prefix="/payments", tags=["payments"])
 

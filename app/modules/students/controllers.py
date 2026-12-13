@@ -7,7 +7,7 @@ from fastapi import APIRouter, Query, status
 from app.core.exceptions.errors import ConflictError, NotFoundError
 from app.modules.students.dependencies import Repository
 from app.modules.students.models import Student
-from app.modules.students.repositorys import StudentRepository
+from app.modules.students.repository import StudentRepository
 from app.modules.students.schemas import (
     ClassLevel,
     StudentCreate,
