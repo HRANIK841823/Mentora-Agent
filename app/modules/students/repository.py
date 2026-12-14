@@ -9,7 +9,6 @@ from app.modules.students.models import Student
 
 
 def _paid_in(month: str):
-    """Total amount each student paid in a month (0 if nothing)."""
     return (
         select(func.coalesce(func.sum(FeePayment.amount), 0))
         .where(FeePayment.student_id == Student.id, FeePayment.month == month)
@@ -26,6 +25,12 @@ class StudentRepository:
 
     async def get_by_roll(self, roll: int) -> Student | None:
         return await self.session.scalar(select(Student).where(Student.roll == roll))
+
+    async def get_by_user_id(self, user_id: uuid.UUID) -> Student | None:
+        return await self.session.scalar(select(Student).where(Student.user_id == user_id))
+
+    async def next_roll(self) -> int:
+        return (await self.session.scalar(select(func.max(Student.roll))) or 0) + 1
 
     async def get_all(
         self,
@@ -49,7 +54,6 @@ class StudentRepository:
         return list(await self.session.scalars(query))
 
     async def list_due(self, month: str) -> list[tuple[Student, Decimal]]:
-        """Return (student, paid amount) for every student with a due."""
         paid = _paid_in(month)
         query = select(Student, paid).where(paid < Student.monthly_fee).order_by(Student.roll)
         return list((await self.session.execute(query)).all())

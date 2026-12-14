@@ -14,5 +14,5 @@ class FeePayment(Base, TimestampMixin):
     student_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey("students.id", ondelete="CASCADE"), index=True
     )
-    month: Mapped[str] = mapped_column(String(length=7), index=True)  # "2026-12"
+    month: Mapped[str] = mapped_column(String(length=7), index=True) 
     amount: Mapped[Decimal] = mapped_column(Numeric(10, 2))

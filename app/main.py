@@ -18,10 +18,26 @@ async def lifespan(_: FastAPI):
         yield 
     
 app = FastAPI(title=get_settings().APP_NAME, lifespan=lifespan)  # replaces your app = line
-app.router.routes.append(Route("/mcp", endpoint=mcp_asgi_app))
+#app.router.routes.append(Route("/mcp", endpoint=mcp_asgi_app))
 register_exception_handlers(app)
 app.include_router(api_router)
 
+#Frontend
+from fastapi.middleware.cors import CORSMiddleware
+# CORS Configuration
+origins = [
+    "http://localhost:5173",       # React + Vite
+    "http://127.0.0.1:5173",
+    "http://localhost:3000",       # React
+    "http://127.0.0.1:3000",
+]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.get("/health")
 async def health(settings: Settings = Depends(get_settings)) -> dict[str, str]:

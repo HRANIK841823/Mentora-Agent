@@ -48,7 +48,6 @@ class ChunkRead(BaseModel):
 
 
 class ChunkFilters(BaseModel):
-    """Query parameters for GET /knowledge"""
 
     source: Source | None = None
     page: int = Field(default=1, ge=1)

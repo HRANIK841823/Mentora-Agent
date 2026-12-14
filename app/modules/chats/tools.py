@@ -1,9 +1,11 @@
 import re
 from typing import Any
-from app.modules.knowledge.schemas import SearchMode
-from app.modules.knowledge.services import KnowledgeService
+
 from app.core.exceptions.errors import NotFoundError
 from app.integrations.llm.base import ToolSpec
+from app.modules.knowledge.schemas import SearchMode
+from app.modules.knowledge.services import KnowledgeService
+from app.modules.students.models import Student
 from app.modules.students.services import StudentService
 
 SEARCH_CENTER_INFO = ToolSpec(
@@ -50,7 +52,26 @@ LIST_DUE_STUDENTS = ToolSpec(
         "required": ["month"],
     },
 )
+
+GET_MY_FEE_STATUS = ToolSpec(
+    name="get_my_fee_status",
+    description=(
+        "The logged-in student's own fee, paid amount, due and status (paid or due) "
+        "for one month. Takes no roll: it always answers for the person asking."
+    ),
+    parameters={
+        "type": "object",
+        "properties": {"month": MONTH},
+        "required": ["month"],
+    },
+)
+
 TOOLS = [FIND_STUDENT, GET_FEE_STATUS, LIST_DUE_STUDENTS, SEARCH_CENTER_INFO]
+STUDENT_TOOLS = [GET_MY_FEE_STATUS, SEARCH_CENTER_INFO]
+
+
+def tools_for(is_admin: bool) -> list[ToolSpec]:
+    return TOOLS if is_admin else STUDENT_TOOLS
 
 
 def _month(args: dict[str, Any]) -> str:
@@ -61,9 +82,18 @@ def _month(args: dict[str, Any]) -> str:
 
 
 async def execute_tool(
-    students: StudentService, knowledge: KnowledgeService, name: str, args: dict[str, Any]
+    students: StudentService,
+    knowledge: KnowledgeService,
+    name: str,
+    args: dict[str, Any],
+    me: Student | None = None,
 ) -> dict[str, Any]:
     try:
+        if name == "get_my_fee_status":
+            if me is None:
+                return {"error": "No student record is linked to your account."}
+            status = await students.fee_status_of(me, _month(args))
+            return status.model_dump(mode="json")
         if name == "search_center_info":
             hits = await knowledge.search(str(args["query"]), SearchMode.HYBRID, None, 3)
             return {"results": [h.model_dump() for h in hits]}

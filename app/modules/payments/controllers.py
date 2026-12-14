@@ -1,8 +1,6 @@
 import uuid
 from typing import Annotated
-
 from fastapi import APIRouter, Depends, Query, status
-
 from app.core.exceptions.errors import NotFoundError
 from app.modules.payments.dependencies import Repository
 from app.modules.payments.models import FeePayment
@@ -19,9 +17,8 @@ from app.modules.users.dependencies import require_admin
 router = APIRouter(
     prefix="/payments",
     tags=["payments"],
-    dependencies=[Depends(require_admin)],  # every route is admin only
+    dependencies=[Depends(require_admin)]
 )
-
 
 async def _get_or_404(repo: PaymentRepository, payment_id: uuid.UUID) -> FeePayment:
     payment = await repo.get(payment_id)

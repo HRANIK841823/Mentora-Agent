@@ -10,12 +10,16 @@ from app.modules.chats.schemas import (
     ChatResponse,
     ConversationRequest,
 )
-from app.modules.users.dependencies import get_current_user, require_admin
+from app.modules.users.dependencies import (
+    CurrentUserDep,
+    get_current_user,
+    require_admin,
+)
 
 router = APIRouter(
     prefix="/chat",
     tags=["chat"],
-    dependencies=[Depends(get_current_user)],  # every route needs login
+    dependencies=[Depends(get_current_user)],
 )
 
 admin_only = [Depends(require_admin)]
@@ -50,5 +54,5 @@ async def turns_call(data: ConversationRequest, llm: LLMDep) -> ChatResponse:
 
 
 @router.post("", response_model=AssistantResponse)
-async def chat(data: ConversationRequest, service: ChatServiceDep) -> AssistantResponse:
-    return await service.reply(data)
+async def chat(data: ConversationRequest, service: ChatServiceDep, user: CurrentUserDep) -> AssistantResponse:
+    return await service.reply(data, user)
