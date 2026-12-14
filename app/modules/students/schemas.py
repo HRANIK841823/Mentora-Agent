@@ -17,7 +17,6 @@ class StudentCreate(BaseModel):
 
 
 class StudentUpdate(BaseModel):
-    """Send only the fields you want to change."""
 
     roll: int | None = Field(default=None, gt=0)
     name: str | None = Field(default=None, min_length=2, max_length=100)

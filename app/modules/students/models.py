@@ -12,7 +12,7 @@ class Student(Base, TimestampMixin):
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     # Empty until the student gets a login account
-    # user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), unique=True)
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"), unique=True)
     roll: Mapped[int] = mapped_column(unique=True, index=True)
     name: Mapped[str] = mapped_column(String(length=100), index=True)
     class_level: Mapped[str] = mapped_column(String(length=10))  # SSC or HSC

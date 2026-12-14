@@ -9,7 +9,7 @@ from mcp.server.streamable_http_manager import (
 )
 from mcp.shared.exceptions import MCPError
 
-import app.db.all_models  # noqa: F401  (loads all tables)
+import app.db.all_models  # noqa: F401  
 from app.db.session import SessionLocal
 from app.integrations.embeddings.dependencies import get_embedding_client
 from app.modules.chats.tools import TOOLS, execute_tool

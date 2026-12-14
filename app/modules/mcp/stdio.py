@@ -1,7 +1,7 @@
 import anyio
 from mcp.server.stdio import stdio_server
 
-from app.mcp.server import server
+from app.modules.mcp.server import server
 
 
 async def main() -> None:

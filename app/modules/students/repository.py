@@ -65,7 +65,7 @@ class StudentRepository:
         for field, value in data.items():
             setattr(student, field, value)
         await self.session.flush()
-        await self.session.refresh(student)  # reload updated_at
+        await self.session.refresh(student)  
         return student
 
     async def delete(self, student: Student) -> None:
