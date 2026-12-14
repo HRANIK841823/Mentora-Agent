@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
 from app.integrations.llm.base import ChatMessage
 from app.integrations.llm.dependencies import LLMDep
@@ -10,32 +10,39 @@ from app.modules.chats.schemas import (
     ChatResponse,
     ConversationRequest,
 )
+from app.modules.users.dependencies import get_current_user, require_admin
 
-router = APIRouter(prefix="/chat", tags=["chat"])
+router = APIRouter(
+    prefix="/chat",
+    tags=["chat"],
+    dependencies=[Depends(get_current_user)],  # every route needs login
+)
+
+admin_only = [Depends(require_admin)]
 
 
-@router.get("/basic")
+@router.get("/basic", dependencies=admin_only)
 async def basic_call(llm: LLMDep) -> dict[str, str]:
     messages = [ChatMessage(role="user", content="Tell me a joke.")]
     reply = await llm.chat(system="", messages=messages)
     return {"reply": reply}
 
 
-@router.post("/user", response_model=ChatResponse)
+@router.post("/user", response_model=ChatResponse, dependencies=admin_only)
 async def user_call(data: ChatRequest, llm: LLMDep) -> ChatResponse:
     messages = [ChatMessage(role="user", content=data.content)]
     reply = await llm.chat(system="", messages=messages)
     return ChatResponse(reply=reply)
 
 
-@router.post("/system", response_model=ChatResponse)
+@router.post("/system", response_model=ChatResponse, dependencies=admin_only)
 async def system_call(data: ChatRequest, llm: LLMDep) -> ChatResponse:
     messages = [ChatMessage(role="user", content=data.content)]
     reply = await llm.chat(system=SYSTEM_PROMPT, messages=messages)
     return ChatResponse(reply=reply)
 
 
-@router.post("/turns", response_model=ChatResponse)
+@router.post("/turns", response_model=ChatResponse, dependencies=admin_only)
 async def turns_call(data: ConversationRequest, llm: LLMDep) -> ChatResponse:
     messages = [*data.history, ChatMessage(role="user", content=data.content)]
     reply = await llm.chat(system=SYSTEM_PROMPT, messages=messages)

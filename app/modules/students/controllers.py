@@ -2,7 +2,7 @@ import uuid
 from datetime import date
 from typing import Annotated, Literal
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Depends, Query, status
 
 from app.core.exceptions.errors import ConflictError, NotFoundError
 from app.modules.students.dependencies import Repository
@@ -14,8 +14,15 @@ from app.modules.students.schemas import (
     StudentResponse,
     StudentUpdate,
 )
+from app.modules.users.dependencies import get_current_user, require_admin
 
-router = APIRouter(prefix="/students", tags=["students"])
+router = APIRouter(
+    prefix="/students",
+    tags=["students"],
+    dependencies=[Depends(get_current_user)],  # every route needs login
+)
+
+admin_only = [Depends(require_admin)]
 
 
 async def _get_or_404(repo: StudentRepository, student_id: uuid.UUID) -> Student:
@@ -25,7 +32,12 @@ async def _get_or_404(repo: StudentRepository, student_id: uuid.UUID) -> Student
     return student
 
 
-@router.post("", response_model=StudentResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=StudentResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=admin_only,
+)
 async def create_student(payload: StudentCreate, repo: Repository):
     if await repo.get_by_roll(payload.roll):
         raise ConflictError("Student roll", str(payload.roll))
@@ -51,8 +63,12 @@ async def get_student(student_id: uuid.UUID, repo: Repository):
     return await _get_or_404(repo, student_id)
 
 
-@router.patch("/{student_id}", response_model=StudentResponse)
-async def update_student(student_id: uuid.UUID, payload: StudentUpdate, repo: Repository):
+@router.patch(
+    "/{student_id}", response_model=StudentResponse, dependencies=admin_only
+)
+async def update_student(
+    student_id: uuid.UUID, payload: StudentUpdate, repo: Repository
+):
     student = await _get_or_404(repo, student_id)
     data = payload.model_dump(exclude_unset=True, exclude_none=True)
     if "roll" in data and data["roll"] != student.roll:
@@ -61,6 +77,10 @@ async def update_student(student_id: uuid.UUID, payload: StudentUpdate, repo: Re
     return await repo.update(student, data)
 
 
-@router.delete("/{student_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{student_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=admin_only,
+)
 async def delete_student(student_id: uuid.UUID, repo: Repository):
     await repo.delete(await _get_or_404(repo, student_id))

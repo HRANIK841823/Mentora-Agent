@@ -1,7 +1,7 @@
 import uuid
 from typing import Annotated
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Depends, Query, status
 
 from app.core.exceptions.errors import NotFoundError
 from app.modules.payments.dependencies import Repository
@@ -14,8 +14,13 @@ from app.modules.payments.schemas import (
     PaymentUpdate,
 )
 from app.modules.students.repository import StudentRepository
+from app.modules.users.dependencies import require_admin
 
-router = APIRouter(prefix="/payments", tags=["payments"])
+router = APIRouter(
+    prefix="/payments",
+    tags=["payments"],
+    dependencies=[Depends(require_admin)],  # every route is admin only
+)
 
 
 async def _get_or_404(repo: PaymentRepository, payment_id: uuid.UUID) -> FeePayment:
@@ -49,9 +54,12 @@ async def get_payment(payment_id: uuid.UUID, repo: Repository):
 
 
 @router.patch("/{payment_id}", response_model=PaymentResponse)
-async def update_payment(payment_id: uuid.UUID, payload: PaymentUpdate, repo: Repository):
+async def update_payment(
+    payment_id: uuid.UUID, payload: PaymentUpdate, repo: Repository
+):
     payment = await _get_or_404(repo, payment_id)
-    return await repo.update(payment, payload.model_dump(exclude_unset=True, exclude_none=True))
+    data = payload.model_dump(exclude_unset=True, exclude_none=True)
+    return await repo.update(payment, data)
 
 
 @router.delete("/{payment_id}", status_code=status.HTTP_204_NO_CONTENT)
